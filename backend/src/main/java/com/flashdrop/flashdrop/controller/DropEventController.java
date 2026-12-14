@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @CrossOrigin
 @RequestMapping("/api/v1/events")
@@ -22,5 +24,11 @@ public class DropEventController {
     public ResponseEntity<DropEventResponse> addDropEvent(@Valid @RequestBody DropEventRequest request) {
         DropEventResponse response = dropEventService.addDropEvent(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<DropEventResponse>> getDropEvents() {
+        List<DropEventResponse> responses = dropEventService.getDropEvents();
+        return ResponseEntity.ok(responses);
     }
 }
