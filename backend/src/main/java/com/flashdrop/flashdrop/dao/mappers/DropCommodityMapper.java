@@ -1,6 +1,6 @@
-package com.flashdrop.flashdrop.db.mappers;
+package com.flashdrop.flashdrop.dao.mappers;
 
-import com.flashdrop.flashdrop.db.po.DropCommodity;
+import com.flashdrop.flashdrop.dao.domain.DropCommodity;
 
 public interface DropCommodityMapper {
     int deleteByPrimaryKey(Long id);
