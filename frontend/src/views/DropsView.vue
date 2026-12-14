@@ -1,13 +1,30 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getDropEvents } from '../api/events'
+import {
+  claimedPercent,
+  dealButtonLabel,
+  discountPercent,
+  formatEventDate,
+  formatPrice
+} from '../utils/formatters'
 
+const router = useRouter()
 const events = ref([])
 const isLoading = ref(false)
+const brokenCoverIds = ref(new Set())
+
+function markCoverBroken(eventId) {
+  const next = new Set(brokenCoverIds.value)
+  next.add(eventId)
+  brokenCoverIds.value = next
+}
 
 async function fetchEvents() {
   isLoading.value = true
+  brokenCoverIds.value = new Set()
   try {
     events.value = await getDropEvents()
   } catch (err) {
@@ -17,40 +34,8 @@ async function fetchEvents() {
   }
 }
 
-function formatPrice(value) {
-  const num = Number(value)
-  return Number.isNaN(num) ? '0.00' : num.toFixed(2)
-}
-
-function discountPercent(event) {
-  const orig = Number(event.originalPrice)
-  const drop = Number(event.dropPrice)
-  if (!orig || orig <= drop) return 0
-  return Math.round(((orig - drop) / orig) * 100)
-}
-
-function formatEndDate(isoString) {
-  if (!isoString) return ''
-  const date = new Date(isoString)
-  if (Number.isNaN(date.getTime())) return isoString.replace('T', ' ').slice(0, 16)
-  return date.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-function claimedPercent(event) {
-  if (!event.totalStock || event.totalStock <= 0) return 0
-  const sold = Math.max(0, event.totalStock - (event.availableStock ?? 0))
-  return Math.max(0, Math.min(100, Math.round((sold / event.totalStock) * 100)))
-}
-
-function buttonLabel(event) {
-  if (event.status !== 1) return 'Coming Soon'
-  if (event.availableStock <= 0) return 'Sold Out'
-  return 'Buy Now'
+function goToDetail(id) {
+  router.push(`/events/${id}`)
 }
 
 function handleBuy(event) {
@@ -77,7 +62,23 @@ onMounted(fetchEvents)
     />
 
     <div v-else class="deals-grid">
-      <article v-for="event in events" :key="event.id" class="deal-card">
+      <article
+        v-for="event in events"
+        :key="event.id"
+        class="deal-card deal-clickable"
+        @click="goToDetail(event.id)"
+      >
+        <div class="deal-cover">
+          <img
+            v-if="event.coverImageUrl && !brokenCoverIds.has(event.id)"
+            :src="event.coverImageUrl"
+            :alt="event.name"
+            loading="lazy"
+            @error="markCoverBroken(event.id)"
+          />
+          <span v-else class="cover-fallback">No preview</span>
+        </div>
+
         <div class="deal-badges">
           <span v-if="event.status !== 1" class="badge badge-muted">Upcoming</span>
           <span v-else-if="event.availableStock <= 0" class="badge badge-muted">Sold Out</span>
@@ -87,7 +88,11 @@ onMounted(fetchEvents)
           <span v-else class="badge badge-gold">Flash Deal</span>
         </div>
 
-        <h3 class="deal-title">{{ event.name }}</h3>
+        <h3 class="deal-title">
+          <RouterLink :to="`/events/${event.id}`" class="deal-title-link" @click.stop>
+            {{ event.name }}
+          </RouterLink>
+        </h3>
 
         <div class="price-row">
           <span class="sale-price">${{ formatPrice(event.dropPrice) }}</span>
@@ -109,15 +114,15 @@ onMounted(fetchEvents)
           />
         </div>
 
-        <p v-if="event.endTime" class="deal-ends">Ends {{ formatEndDate(event.endTime) }}</p>
+        <p v-if="event.endTime" class="deal-ends">Ends {{ formatEventDate(event.endTime) }}</p>
 
         <button
           type="button"
           class="btn-buy"
           :disabled="event.status !== 1 || event.availableStock <= 0"
-          @click="handleBuy(event)"
+          @click.stop="handleBuy(event)"
         >
-          {{ buttonLabel(event) }}
+          {{ dealButtonLabel(event) }}
         </button>
       </article>
     </div>
@@ -167,6 +172,42 @@ onMounted(fetchEvents)
   background: var(--rc-card-hover);
   border-color: var(--rc-border-strong);
   transform: translateY(-2px);
+}
+
+.deal-clickable {
+  cursor: pointer;
+}
+
+.deal-cover {
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deal-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cover-fallback {
+  font-size: 12px;
+  color: var(--rc-dim);
+}
+
+.deal-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.deal-title-link:hover {
+  color: var(--rc-blue);
 }
 
 .deal-badges {
