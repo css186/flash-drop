@@ -175,28 +175,29 @@ async function submitForm() {
 
 label {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-midnight);
+  font-weight: 500;
+  color: var(--rc-ink);
 }
 
 .form-group > input,
 .form-group > select {
   padding: 9px 11px;
-  border: 1px solid var(--border-soft);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
   font-size: 14px;
-  color: var(--color-midnight);
-  background: var(--color-white);
+  color: var(--rc-ink);
+  background: var(--rc-surface);
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .form-group > input::placeholder {
-  color: var(--color-grey);
+  color: var(--rc-dim);
 }
 
 .form-group > input:focus,
 .form-group > select:focus {
-  border-color: var(--color-marble);
-  box-shadow: 0 0 0 3px rgba(88, 129, 189, 0.16);
+  border-color: var(--rc-blue);
+  box-shadow: 0 0 0 3px rgba(85, 179, 255, 0.2);
 }
 </style>

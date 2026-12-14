@@ -105,7 +105,7 @@ onMounted(fetchEvents)
             :percentage="claimedPercent(event)"
             :stroke-width="6"
             :show-text="false"
-            color="#5881bd"
+            color="#55b3ff"
           />
         </div>
 
@@ -127,67 +127,72 @@ onMounted(fetchEvents)
 <style scoped>
 .section-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .section-header h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-  color: var(--color-midnight);
-}
-
-.section-sub {
   margin: 0;
-  font-size: 14px;
-  color: var(--color-grey);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--rc-ink);
 }
 
 .deals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
   gap: 18px;
 }
 
 .deal-card {
-  background: var(--color-white);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  padding: 18px;
+  background: var(--rc-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--rc-border);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .deal-card:hover {
-  box-shadow: 0 6px 18px rgba(39, 41, 112, 0.08);
+  background: var(--rc-card-hover);
+  border-color: var(--rc-border-strong);
+  transform: translateY(-2px);
 }
 
 .deal-badges {
   display: flex;
   align-items: center;
-  min-height: 22px;
+  min-height: 24px;
 }
 
 .badge {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   letter-spacing: 0.02em;
 }
 
 .badge-gold {
-  background: var(--color-gold);
-  color: var(--color-midnight);
+  background: var(--rc-blue-soft);
+  color: var(--rc-blue);
+  border: 1px solid var(--rc-blue-border);
 }
 
 .badge-muted {
-  background: #edf0f5;
-  color: var(--color-grey);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--rc-muted);
+  border: 1px solid var(--rc-border);
 }
 
 .deal-title {
@@ -195,24 +200,26 @@ onMounted(fetchEvents)
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--color-midnight);
+  letter-spacing: -0.01em;
+  color: var(--rc-ink);
 }
 
 .price-row {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .sale-price {
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-midnight);
+  color: #ffffff;
 }
 
 .orig-price {
-  font-size: 14px;
-  color: var(--color-grey);
+  font-size: 13px;
+  color: var(--rc-dim);
   text-decoration: line-through;
 }
 
@@ -222,40 +229,48 @@ onMounted(fetchEvents)
   gap: 6px;
 }
 
+.stock-info :deep(.el-progress-bar__outer) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
 .stock-labels {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--color-grey);
+  font-variant-numeric: tabular-nums;
+  color: var(--rc-muted);
 }
 
 .deal-ends {
   margin: 0;
   font-size: 12px;
-  color: var(--color-grey);
+  font-variant-numeric: tabular-nums;
+  color: var(--rc-muted);
 }
 
 .btn-buy {
   margin-top: auto;
   width: 100%;
   padding: 10px 14px;
-  background: var(--color-midnight);
-  color: var(--color-white);
+  background: var(--rc-cta);
+  color: var(--rc-cta-ink);
   border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.18s ease;
 }
 
 .btn-buy:hover:not(:disabled) {
-  background: var(--color-marble);
+  background: var(--rc-cta-hover);
 }
 
 .btn-buy:disabled {
-  background: #e5eaf2;
-  color: var(--color-grey);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--rc-dim);
+  box-shadow: none;
   cursor: not-allowed;
 }
 </style>
