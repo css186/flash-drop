@@ -24,7 +24,7 @@
         </javaTypeResolver>
 
         <!-- Entity / PO output location -->
-        <javaModelGenerator targetPackage="com.flashdrop.flashdrop.db.po"
+        <javaModelGenerator targetPackage="com.flashdrop.flashdrop.dao.domain"
                             targetProject="./src/main/java">
             <property name="enableSubPackages" value="false"/>
             <property name="trimStrings" value="true"/>
@@ -38,7 +38,7 @@
 
         <!-- Mapper interface output location -->
         <javaClientGenerator type="XMLMAPPER"
-                             targetPackage="com.flashdrop.flashdrop.db.mappers"
+                             targetPackage="com.flashdrop.flashdrop.dao.mappers"
                              targetProject="./src/main/java">
             <property name="enableSubPackages" value="false"/>
         </javaClientGenerator>

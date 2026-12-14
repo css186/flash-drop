@@ -1,4 +1,4 @@
-package com.flashdrop.flashdrop.db;
+package com.flashdrop.flashdrop.dao;
 
 import org.mybatis.generator.api.MyBatisGenerator;
 import org.mybatis.generator.config.Configuration;

@@ -1,6 +1,6 @@
-package com.flashdrop.flashdrop.db.mappers;
+package com.flashdrop.flashdrop.dao.mappers;
 
-import com.flashdrop.flashdrop.db.po.DropEvent;
+import com.flashdrop.flashdrop.dao.domain.DropEvent;
 
 public interface DropEventMapper {
     int deleteByPrimaryKey(Long id);

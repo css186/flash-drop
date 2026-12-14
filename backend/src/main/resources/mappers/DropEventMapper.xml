@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.flashdrop.flashdrop.db.mappers.DropEventMapper">
-  <resultMap id="BaseResultMap" type="com.flashdrop.flashdrop.db.po.DropEvent">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashdrop.flashdrop.dao.mappers.DropEventMapper">
+  <resultMap id="BaseResultMap" type="com.flashdrop.flashdrop.dao.domain.DropEvent">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="name" jdbcType="VARCHAR" property="name" />
     <result column="commodity_id" jdbcType="BIGINT" property="commodityId" />
@@ -30,7 +30,7 @@
     delete from drop_event
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" parameterType="com.flashdrop.flashdrop.db.po.DropEvent">
+  <insert id="insert" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
     insert into drop_event (id, name, commodity_id, 
       original_price, drop_price, status, 
       start_time, end_time, total_stock, 
@@ -42,7 +42,10 @@
       #{availableStock,jdbcType=INTEGER}, #{lockedStock,jdbcType=INTEGER}, #{createdAt,jdbcType=TIMESTAMP}, 
       #{updatedAt,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" parameterType="com.flashdrop.flashdrop.db.po.DropEvent">
+  <insert id="insertSelective"
+          parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent"
+          useGeneratedKeys="true"
+          keyProperty="id">
     insert into drop_event
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="id != null">
@@ -127,7 +130,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.flashdrop.flashdrop.db.po.DropEvent">
+  <update id="updateByPrimaryKeySelective" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
     update drop_event
     <set>
       <if test="name != null">
@@ -169,7 +172,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.flashdrop.flashdrop.db.po.DropEvent">
+  <update id="updateByPrimaryKey" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
     update drop_event
     set name = #{name,jdbcType=VARCHAR},
       commodity_id = #{commodityId,jdbcType=BIGINT},

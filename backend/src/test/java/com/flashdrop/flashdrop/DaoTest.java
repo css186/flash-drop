@@ -1,7 +1,7 @@
 package com.flashdrop.flashdrop;
 
-import com.flashdrop.flashdrop.db.mappers.DropEventMapper;
-import com.flashdrop.flashdrop.db.po.DropEvent;
+import com.flashdrop.flashdrop.dao.mappers.DropEventMapper;
+import com.flashdrop.flashdrop.dao.domain.DropEvent;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

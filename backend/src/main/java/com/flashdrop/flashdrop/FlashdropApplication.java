@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
-@MapperScan("com.flashdrop.flashdrop.db.mappers")
+@MapperScan("com.flashdrop.flashdrop.dao.mappers")
 @ComponentScan(basePackages = {"com.flashdrop"})
 public class FlashdropApplication {
 
