@@ -1,169 +1,44 @@
 <script setup>
-import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
-
-const title = 'Publish Your FlashDrop Event'
-
-const form = ref({
-  name: '',
-  commodityId: 1,
-  originalPrice: 999,
-  dropPrice: 999,
-  totalStock: 100,
-  status: 0,
-  startTime: '',
-  endTime: ''
-})
-
-const isSubmitting = ref(false)
-const createdEvent = ref(null)
-const errorMessage = ref('')
-
-async function submitForm() {
-  errorMessage.value = ''
-  createdEvent.value = null
-
-  if (!form.value.startTime || !form.value.endTime) {
-    errorMessage.value = 'Please select start and end time.'
-    ElMessage.error(errorMessage.value)
-    return
-  }
-
-  isSubmitting.value = true
-
-  try {
-    const response = await fetch('http://localhost:8080/api/v1/events', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(form.value)
-    })
-
-    const data = await response.json()
-    if (!response.ok) {
-      errorMessage.value = data.detail || 'Failed to publish event'
-      ElMessage.error(errorMessage.value)
-      return
-    }
-
-    createdEvent.value = data
-    ElMessage.success(`Event #${data.id} published!`)
-  } catch (err) {
-    errorMessage.value = 'Network error: please check if backend is running.'
-    ElMessage.error(errorMessage.value)
-  } finally {
-    isSubmitting.value = false
-  }
-}
-
+import { HugeiconsIcon } from '@hugeicons/vue'
+import { Rocket01Icon } from '@hugeicons/core-free-icons'
 </script>
 
 <template>
-  <div class="container">
-    <h1>{{ title }}</h1>
+  <div class="page">
+    <header class="topbar">
+      <RouterLink to="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <HugeiconsIcon :icon="Rocket01Icon" :size="20" color="#ffffff" :strokeWidth="1.8" />
+        </span>
+        <span class="brand-name">FlashDrop</span>
+      </RouterLink>
 
-    <form @submit.prevent="submitForm">
-      <div class="form-grid">
-        <div class="form-group full-width">
-          <label for="event-name">Event Name</label>
-          <input id="event-name" type="text" v-model="form.name" placeholder="e.g. iPhone 16 Pro Flash Drop" required>
-        </div>
+      <nav class="nav-links">
+        <RouterLink to="/" class="nav-link">Flash Deals</RouterLink>
+        <RouterLink to="/publish" class="nav-link nav-seller">Seller Portal</RouterLink>
+      </nav>
+    </header>
 
-        <div class="form-group">
-          <label for="commodity-id">Commodity ID</label>
-          <input id="commodity-id" type="number" v-model.number="form.commodityId" min="1" required>
-        </div>
-
-        <div class="form-group">
-          <label for="status">Status</label>
-          <select id="status" v-model.number="form.status">
-            <option value="1">1 - Active</option>
-            <option value="0">0 - Inactive</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="original-price">Original Price ($)</label>
-          <input id="original-price" type="number" step="0.01" min="0" v-model.number="form.originalPrice" required>
-        </div>
-
-        <div class="form-group">
-          <label for="drop-price">Drop Price ($)</label>
-          <input id="drop-price" type="number" step="0.01" min="0" v-model.number="form.dropPrice" required>
-        </div>
-
-        <div class="form-group full-width">
-          <label for="total-stock">Total Stock</label>
-          <input id="total-stock" type="number" min="1" v-model.number="form.totalStock" required>
-        </div>
-
-        <div class="form-group">
-          <label for="start-time">Start Time</label>
-          <el-date-picker
-              id="start-time"
-              v-model="form.startTime"
-              type="datetime"
-              placeholder="Select start time"
-              value-format="YYYY-MM-DDTHH:mm:ss"
-              style="width: 100%"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="end-time">End Time</label>
-          <el-date-picker
-              id="end-time"
-              v-model="form.endTime"
-              type="datetime"
-              placeholder="Select end time"
-              value-format="YYYY-MM-DDTHH:mm:ss"
-              style="width: 100%"
-          />
-        </div>
-      </div>
-
-      <button type="submit" class="btn-primary" :disabled="isSubmitting">
-        {{ isSubmitting ? 'Publishing...' : 'Publish Event' }}
-      </button>
-    </form>
-
-<!--    <el-alert-->
-<!--        v-if="errorMessage"-->
-<!--        :title="errorMessage"-->
-<!--        type="error"-->
-<!--        show-icon-->
-<!--        :closable="false"-->
-<!--        style="margin-top: 16px;"-->
-<!--    />-->
-
-    <template v-if="createdEvent">
-      <el-alert
-          :title="`Created Event #${createdEvent.id}`"
-          type="success"
-          show-icon
-          :closable="false"
-          style="margin-top: 16px;"
-      />
-      <div class="preview-box">
-        <strong>Response Payload</strong>
-        <pre>{{ createdEvent }}</pre>
-      </div>
-    </template>
+    <main>
+      <RouterView />
+    </main>
   </div>
 </template>
 
 <style>
-
 :root {
   --color-midnight: #272970;
   --color-marble: #5881bd;
   --color-gold: #f9d47c;
   --color-grey: #818284;
   --color-white: #ffffff;
-  --bg-canvas: #f3f6fb;
-  --border-soft: #d7e1ef;
+  --bg-canvas: #f5f7fb;
+  --border-soft: #e2e8f0;
   --el-color-primary: var(--color-midnight);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -171,107 +46,142 @@ body {
   background: var(--bg-canvas);
   color: var(--color-midnight);
   margin: 0;
-  padding: 40px 16px;
+  padding: 24px 20px 48px;
 }
 
-.container {
-  max-width: 640px;
+.page {
+  max-width: 1080px;
   margin: 0 auto;
-  background: var(--color-white);
-  padding: 28px;
-  border-radius: 12px;
-  border: 1px solid var(--border-soft);
-  box-shadow: 0 8px 24px rgba(39, 41, 112, 0.06);
 }
 
-h1 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  color: var(--color-midnight);
-}
-
-.subtitle {
-  margin: 0 0 24px;
-  color: var(--color-grey);
-  font-size: 14px;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.form-group {
+.topbar {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-soft);
 }
 
-.form-group.full-width {
-  grid-column: 1 / -1;
-}
-
-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-midnight);
-}
-
-.form-group > input,
-.form-group > select {
-  padding: 10px 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--color-midnight);
-  background: var(--color-white);
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
   outline: none;
 }
 
-.form-group > input::placeholder {
+.brand:focus,
+.brand:focus-visible {
+  outline: none;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--color-marble);
+  border: none;
+  outline: none;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-marble);
+  letter-spacing: -0.02em;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--color-midnight);
+  transition: all 0.15s ease;
+}
+
+.nav-link:hover {
+  background: #eaeff7;
+}
+
+.nav-link.router-link-exact-active {
+  background: var(--color-midnight);
+  color: var(--color-white);
+}
+
+.nav-seller {
   color: var(--color-grey);
 }
 
-.form-group > input:focus,
-.form-group > select:focus {
-  border-color: var(--color-marble);
-  box-shadow: 0 0 0 3px rgba(88, 129, 189, 0.16);
+.panel {
+  background: var(--color-white);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: var(--color-midnight);
+}
+
+.panel-desc {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--color-grey);
 }
 
 .btn-primary {
-  margin-top: 20px;
+  margin-top: 18px;
   width: 100%;
-  padding: 12px;
+  padding: 11px 14px;
   background: var(--color-midnight);
   color: var(--color-white);
   border: none;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--color-marble);
 }
 
-.preview-box {
-  margin-top: 24px;
-  padding: 16px;
-  background: #eef3fa;
-  border: 1px solid var(--color-marble);
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  padding: 8px 14px;
+  background: var(--color-white);
+  color: var(--color-midnight);
+  border: 1px solid var(--border-soft);
   border-radius: 8px;
   font-size: 13px;
-  color: var(--color-midnight);
+  font-weight: 500;
+  cursor: pointer;
 }
 
-.preview-box pre {
-  margin: 8px 0 0;
-  white-space: pre-wrap;
-  word-break: break-all;
-  color: var(--color-grey);
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-marble);
+  color: var(--color-marble);
 }
-
 </style>
