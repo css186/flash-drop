@@ -1,6 +1,7 @@
 package com.flashdrop.flashdrop.controller;
 
 import com.flashdrop.flashdrop.dto.request.DropEventRequest;
+import com.flashdrop.flashdrop.dto.response.DropEventDetailResponse;
 import com.flashdrop.flashdrop.dto.response.DropEventResponse;
 import com.flashdrop.flashdrop.service.DropEventService;
 import jakarta.validation.Valid;
@@ -31,4 +32,12 @@ public class DropEventController {
         List<DropEventResponse> responses = dropEventService.getDropEvents();
         return ResponseEntity.ok(responses);
     }
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DropEventDetailResponse> getDropEventDetail(@PathVariable Long id) {
+        DropEventDetailResponse response = dropEventService.getDropEventDetail(id);
+        return ResponseEntity.ok(response);
+    }
+
 }
