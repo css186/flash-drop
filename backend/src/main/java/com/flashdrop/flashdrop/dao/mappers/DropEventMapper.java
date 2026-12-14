@@ -2,6 +2,8 @@ package com.flashdrop.flashdrop.dao.mappers;
 
 import com.flashdrop.flashdrop.dao.domain.DropEvent;
 
+import java.util.List;
+
 public interface DropEventMapper {
     int deleteByPrimaryKey(Long id);
 
@@ -14,4 +16,6 @@ public interface DropEventMapper {
     int updateByPrimaryKeySelective(DropEvent row);
 
     int updateByPrimaryKey(DropEvent row);
+
+    List<DropEvent> selectAll();
 }

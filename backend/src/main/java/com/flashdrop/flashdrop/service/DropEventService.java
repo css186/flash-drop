@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class DropEventService {
@@ -54,5 +55,9 @@ public class DropEventService {
         // Return response
         return DropEventResponse.from(newEvent);
 
+    }
+
+    public List<DropEventResponse> getDropEvents() {
+        return dropEventMapper.selectAll().stream().map(DropEventResponse::from).toList();
     }
 }
