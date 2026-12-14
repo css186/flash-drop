@@ -8,6 +8,17 @@ export async function getDropEvents() {
   return response.json()
 }
 
+export async function getDropEventDetail(id) {
+  const response = await fetch(`${EVENTS_API_URL}/${encodeURIComponent(id)}`)
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const error = new Error(data.detail || 'Failed to load deal details')
+    error.status = response.status
+    throw error
+  }
+  return data
+}
+
 export async function createDropEvent(payload) {
   const response = await fetch(EVENTS_API_URL, {
     method: 'POST',
