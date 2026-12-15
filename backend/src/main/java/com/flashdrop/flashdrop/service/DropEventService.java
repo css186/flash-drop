@@ -20,13 +20,13 @@ import java.util.*;
 public class DropEventService {
 
     @Autowired
-    DropCommodityMapper dropCommodityMapper;
+    private DropCommodityMapper dropCommodityMapper;
 
     @Autowired
-    DropEventMapper dropEventMapper;
+    private DropEventMapper dropEventMapper;
 
     @Autowired
-    DropCommodityImageMapper dropCommodityImageMapper;
+    private DropCommodityImageMapper dropCommodityImageMapper;
 
     public DropEventResponse addDropEvent(DropEventRequest request) {
         // Check datetime
