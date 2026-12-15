@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getDropEventDetail } from '../api/events'
@@ -7,6 +7,7 @@ import {
   claimedPercent,
   dealButtonLabel,
   discountPercent,
+  formatCountdown,
   formatEventDate,
   formatPrice
 } from '../utils/formatters'
@@ -17,7 +18,40 @@ const detail = ref(null)
 const isLoading = ref(false)
 const errorMessage = ref('')
 const activeIndex = ref(0)
+const activeTab = ref('overview')
 const brokenUrls = ref(new Set())
+const nowMs = ref(Date.now())
+let countdownTimer = null
+
+const countdown = computed(() => {
+  if (!detail.value?.endTime) return null
+
+  const startMs = detail.value.startTime ? new Date(detail.value.startTime).getTime() : NaN
+  const endMs = new Date(detail.value.endTime).getTime()
+  if (Number.isNaN(endMs)) return null
+
+  if (!Number.isNaN(startMs) && nowMs.value < startMs) {
+    return {
+      state: 'upcoming',
+      label: 'Starts in',
+      display: formatCountdown(startMs - nowMs.value)
+    }
+  }
+
+  if (nowMs.value < endMs) {
+    return {
+      state: 'live',
+      label: 'Ends in',
+      display: formatCountdown(endMs - nowMs.value)
+    }
+  }
+
+  return {
+    state: 'ended',
+    label: 'Status',
+    display: 'Ended'
+  }
+})
 
 const images = computed(() => detail.value?.images || [])
 
@@ -53,6 +87,7 @@ async function fetchDetail(id) {
   errorMessage.value = ''
   brokenUrls.value = new Set()
   activeIndex.value = 0
+  activeTab.value = 'overview'
 
   try {
     const data = await getDropEventDetail(id)
@@ -76,7 +111,19 @@ function handleBuy() {
   ElMessage.info(`Checkout for "${detail.value.name}" will be available soon.`)
 }
 
-onMounted(() => fetchDetail(route.params.id))
+onMounted(() => {
+  fetchDetail(route.params.id)
+  countdownTimer = setInterval(() => {
+    nowMs.value = Date.now()
+  }, 1000)
+})
+
+onUnmounted(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+})
 
 watch(
   () => route.params.id,
@@ -178,6 +225,14 @@ watch(
 
         <p v-if="detail.description" class="detail-desc">{{ detail.description }}</p>
 
+        <div v-if="countdown" class="countdown-bar" :class="`state-${countdown.state}`">
+          <div class="countdown-left">
+            <span class="countdown-dot" aria-hidden="true"></span>
+            <span class="countdown-label">{{ countdown.label }}</span>
+          </div>
+          <span class="countdown-timer">{{ countdown.display }}</span>
+        </div>
+
         <div class="price-box">
           <span class="sale-price">${{ formatPrice(detail.dropPrice) }}</span>
           <span
@@ -220,6 +275,109 @@ watch(
         >
           {{ dealButtonLabel(detail) }}
         </button>
+      </div>
+    </div>
+
+    <!-- Bottom: Product Description & Specs Tabs -->
+    <div v-if="!isLoading && detail" class="panel detail-tabs-panel">
+      <div class="tab-header" role="tablist" aria-label="Product details">
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          :class="{ active: activeTab === 'overview' }"
+          :aria-selected="activeTab === 'overview'"
+          @click="activeTab = 'overview'"
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          :class="{ active: activeTab === 'specs' }"
+          :aria-selected="activeTab === 'specs'"
+          @click="activeTab = 'specs'"
+        >
+          Specifications
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          :class="{ active: activeTab === 'terms' }"
+          :aria-selected="activeTab === 'terms'"
+          @click="activeTab = 'terms'"
+        >
+          Drop Rules
+        </button>
+      </div>
+
+      <div v-if="activeTab === 'overview'" role="tabpanel" class="tab-body">
+        <p class="overview-text">
+          {{ detail.description || 'No additional description provided for this flash drop.' }}
+        </p>
+        <div class="overview-highlights">
+          <div class="highlight-item">
+            <span class="highlight-label">Gallery Photos</span>
+            <span class="highlight-value">{{ images.length }} angle(s)</span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-label">Drop Discount</span>
+            <span class="highlight-value">
+              {{ discountPercent(detail) > 0 ? `${discountPercent(detail)}% OFF` : 'Special Offer' }}
+            </span>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-label">Stock Remaining</span>
+            <span class="highlight-value">{{ detail.availableStock }} / {{ detail.totalStock }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="activeTab === 'specs'" role="tabpanel" class="tab-body">
+        <dl class="spec-grid">
+          <div class="spec-row">
+            <dt>Event Title</dt>
+            <dd>{{ detail.name }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Product ID</dt>
+            <dd>#{{ detail.commodityId }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Flash Price</dt>
+            <dd>${{ formatPrice(detail.dropPrice) }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Regular Price</dt>
+            <dd>${{ formatPrice(detail.originalPrice) }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Allocated Stock</dt>
+            <dd>{{ detail.totalStock }} units</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Remaining Stock</dt>
+            <dd>{{ detail.availableStock }} units</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Starts At</dt>
+            <dd>{{ formatEventDate(detail.startTime) || '—' }}</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Ends At</dt>
+            <dd>{{ formatEventDate(detail.endTime) || '—' }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div v-else role="tabpanel" class="tab-body">
+        <ul class="rules-list">
+          <li>Limited quantity drop — inventory is reserved strictly while supplies last.</li>
+          <li>Flash drop pricing is valid only between the scheduled start and end timestamps.</li>
+          <li>Product specifications and gallery views correspond to Product #{{ detail.commodityId }}.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -430,6 +588,60 @@ watch(
   color: var(--rc-muted);
 }
 
+.countdown-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+}
+
+.countdown-bar.state-live {
+  background: var(--rc-blue-soft);
+  border-color: var(--rc-blue-border);
+}
+
+.countdown-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.countdown-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rc-dim);
+}
+
+.countdown-bar.state-live .countdown-dot {
+  background: var(--rc-blue);
+  box-shadow: 0 0 8px rgba(85, 179, 255, 0.8);
+}
+
+.countdown-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rc-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.countdown-bar.state-live .countdown-label {
+  color: var(--rc-blue);
+}
+
+.countdown-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--rc-ink);
+}
+
 .price-box {
   display: flex;
   align-items: baseline;
@@ -524,5 +736,128 @@ watch(
   color: var(--rc-dim);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.detail-tabs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tab-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rc-border);
+}
+
+.tab-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rc-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--rc-ink);
+}
+
+.tab-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--rc-border);
+  color: var(--rc-ink);
+}
+
+.tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overview-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--rc-ink);
+}
+
+.overview-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.highlight-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.highlight-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rc-dim);
+}
+
+.highlight-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--rc-ink);
+}
+
+.spec-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.spec-row {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.spec-row dt {
+  font-size: 13px;
+  color: var(--rc-muted);
+}
+
+.spec-row dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--rc-ink);
+  text-align: right;
+}
+
+.rules-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rc-muted);
 }
 </style>
