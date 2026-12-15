@@ -31,8 +31,14 @@ public class DropEventResponse {
 
     private Integer lockedStock;
 
+    private String coverImageUrl;
+
 
     public static DropEventResponse from(DropEvent event) {
+        return from(event, null);
+    }
+
+    public static DropEventResponse from(DropEvent event, String coverImageUrl) {
         DropEventResponse response = new DropEventResponse();
         response.setId(event.getId());
         response.setName(event.getName());
@@ -45,6 +51,7 @@ public class DropEventResponse {
         response.setTotalStock(event.getTotalStock());
         response.setAvailableStock(event.getAvailableStock());
         response.setLockedStock(event.getLockedStock());
+        response.setCoverImageUrl(coverImageUrl);
         return response;
     }
 
