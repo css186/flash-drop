@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class DropEventService {
@@ -65,7 +65,34 @@ public class DropEventService {
     }
 
     public List<DropEventResponse> getDropEvents() {
-        return dropEventMapper.selectAll().stream().map(DropEventResponse::from).toList();
+        // Get all drop events
+        List<DropEvent> allEvents = dropEventMapper.selectAll();
+        // Check null
+        if (allEvents.isEmpty()) {
+            return List.of();
+        }
+
+        // Build a mapping (commodity id -> cover image url)
+        // Create a commodity ID set
+        Set<Long> commodityIds = new HashSet<>();
+        for (DropEvent event : allEvents) {
+            commodityIds.add(event.getCommodityId());
+        }
+
+        Map<Long, String> commodityIdToUrl = new HashMap<>();
+        List<DropCommodityImage> covers = dropCommodityImageMapper.selectCoversByCommodityIds(commodityIds);
+        for (DropCommodityImage cover : covers) {
+            commodityIdToUrl.putIfAbsent(cover.getCommodityId(), cover.getImageUrl());
+        }
+        List<DropEventResponse> responses = new ArrayList<>();
+        for (DropEvent event: allEvents) {
+            DropEventResponse response = DropEventResponse.from(
+                    event,
+                    commodityIdToUrl.get(event.getCommodityId())
+            );
+            responses.add(response);
+        }
+        return responses;
     }
 
     public DropEventDetailResponse getDropEventDetail(Long id) {
