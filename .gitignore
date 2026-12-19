@@ -41,3 +41,8 @@ build/
 
 ### Internal docs ###
 .spec
+
+### stress test result ###
+/perf/results/
+*.rdb
+jmeter.log
