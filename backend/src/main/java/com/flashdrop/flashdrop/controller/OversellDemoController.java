@@ -1,9 +1,7 @@
 package com.flashdrop.flashdrop.controller;
 
 
-import com.flashdrop.flashdrop.dao.domain.DropEvent;
-import com.flashdrop.flashdrop.dao.mappers.DropEventMapper;
-import com.flashdrop.flashdrop.service.DropEventOversellService;
+import com.flashdrop.flashdrop.service.OversellDemoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,14 +10,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/events")
-public class DropEventOversellController {
+public class OversellDemoController {
 
     @Autowired
-    private DropEventOversellService oversellService;
+    private OversellDemoService oversellDemoService;
 
     @PostMapping("/{eventId}")
     public String oversellDemo(@PathVariable Long eventId) {
-        return oversellService.oversellDemo(eventId);
+        String result = oversellDemoService.oversellDemo(eventId);
+        System.out.println(result);
+        return result;
     }
 
 
