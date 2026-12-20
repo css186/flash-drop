@@ -26,22 +26,6 @@
     from drop_event
     where id = #{id,jdbcType=BIGINT}
   </select>
-  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
-    delete from drop_event
-    where id = #{id,jdbcType=BIGINT}
-  </delete>
-  <insert id="insert" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
-    insert into drop_event (id, name, commodity_id, 
-      original_price, drop_price, status, 
-      start_time, end_time, total_stock, 
-      available_stock, locked_stock, created_at, 
-      updated_at)
-    values (#{id,jdbcType=BIGINT}, #{name,jdbcType=VARCHAR}, #{commodityId,jdbcType=BIGINT}, 
-      #{originalPrice,jdbcType=DECIMAL}, #{dropPrice,jdbcType=DECIMAL}, #{status,jdbcType=INTEGER}, 
-      #{startTime,jdbcType=TIMESTAMP}, #{endTime,jdbcType=TIMESTAMP}, #{totalStock,jdbcType=INTEGER}, 
-      #{availableStock,jdbcType=INTEGER}, #{lockedStock,jdbcType=INTEGER}, #{createdAt,jdbcType=TIMESTAMP}, 
-      #{updatedAt,jdbcType=TIMESTAMP})
-  </insert>
   <insert id="insertSelective"
           parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent"
           useGeneratedKeys="true"
@@ -130,64 +114,6 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
-    update drop_event
-    <set>
-      <if test="name != null">
-        name = #{name,jdbcType=VARCHAR},
-      </if>
-      <if test="commodityId != null">
-        commodity_id = #{commodityId,jdbcType=BIGINT},
-      </if>
-      <if test="originalPrice != null">
-        original_price = #{originalPrice,jdbcType=DECIMAL},
-      </if>
-      <if test="dropPrice != null">
-        drop_price = #{dropPrice,jdbcType=DECIMAL},
-      </if>
-      <if test="status != null">
-        status = #{status,jdbcType=INTEGER},
-      </if>
-      <if test="startTime != null">
-        start_time = #{startTime,jdbcType=TIMESTAMP},
-      </if>
-      <if test="endTime != null">
-        end_time = #{endTime,jdbcType=TIMESTAMP},
-      </if>
-      <if test="totalStock != null">
-        total_stock = #{totalStock,jdbcType=INTEGER},
-      </if>
-      <if test="availableStock != null">
-        available_stock = #{availableStock,jdbcType=INTEGER},
-      </if>
-      <if test="lockedStock != null">
-        locked_stock = #{lockedStock,jdbcType=INTEGER},
-      </if>
-      <if test="createdAt != null">
-        created_at = #{createdAt,jdbcType=TIMESTAMP},
-      </if>
-      <if test="updatedAt != null">
-        updated_at = #{updatedAt,jdbcType=TIMESTAMP},
-      </if>
-    </set>
-    where id = #{id,jdbcType=BIGINT}
-  </update>
-  <update id="updateByPrimaryKey" parameterType="com.flashdrop.flashdrop.dao.domain.DropEvent">
-    update drop_event
-    set name = #{name,jdbcType=VARCHAR},
-      commodity_id = #{commodityId,jdbcType=BIGINT},
-      original_price = #{originalPrice,jdbcType=DECIMAL},
-      drop_price = #{dropPrice,jdbcType=DECIMAL},
-      status = #{status,jdbcType=INTEGER},
-      start_time = #{startTime,jdbcType=TIMESTAMP},
-      end_time = #{endTime,jdbcType=TIMESTAMP},
-      total_stock = #{totalStock,jdbcType=INTEGER},
-      available_stock = #{availableStock,jdbcType=INTEGER},
-      locked_stock = #{lockedStock,jdbcType=INTEGER},
-      created_at = #{createdAt,jdbcType=TIMESTAMP},
-      updated_at = #{updatedAt,jdbcType=TIMESTAMP}
-    where id = #{id,jdbcType=BIGINT}
-  </update>
 
   <select id="selectAll" resultMap="BaseResultMap">
     select
