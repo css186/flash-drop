@@ -1,8 +1,6 @@
 package com.flashdrop.flashdrop.utils;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -40,8 +38,8 @@ public class Snowflake {
     private final static long TIMESTAMP_LEFT = DATACENTER_LEFT + DATACENTER_BIT;
 
 
-    private long datacenterId;
-    private long machineId;
+    private final long datacenterId;
+    private final long machineId;
     private long sequence = 0L;
     private long lastTimestamp = -1L;
 
