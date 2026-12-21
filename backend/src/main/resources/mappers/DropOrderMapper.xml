@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.flashdrop.flashdrop.dao.mappers.DropOrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.flashdrop.flashdrop.dao.domain.DropOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="drop_event_id" property="dropEventId"/>
+        <result column="user_id" property="userId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="order_amount" property="orderAmount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="expire_at" property="expireAt"/>
+        <result column="paid_at" property="paidAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, order_status, drop_event_id, user_id, quantity,
+        order_amount, created_at, updated_at, expire_at, paid_at
+    </sql>
+
+
+</mapper>

@@ -1,0 +1,3 @@
+ALTER TABLE drop_order
+ADD COLUMN quantity INT UNSIGNED NOT NULL DEFAULT 1
+AFTER user_id;

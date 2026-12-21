@@ -32,6 +32,6 @@ public class DaoTest {
         dropEvent.setStartTime(now);
         dropEvent.setEndTime(now.plusHours(1));
         dropEventMapper.insertSelective(dropEvent);
-        System.out.println("===>>>" + dropEventMapper.selectByPrimaryKey(3L));
+        System.out.println("===>>>" + dropEventMapper.selectEventById(3L));
     }
 }

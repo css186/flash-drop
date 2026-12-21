@@ -97,7 +97,7 @@ public class DropEventService {
 
     public DropEventDetailResponse getDropEventDetail(Long id) {
         // 1. Query event using PK
-        DropEvent event = dropEventMapper.selectByPrimaryKey(id);
+        DropEvent event = dropEventMapper.selectEventById(id);
 
         // null check
         if (event == null) {
