@@ -6,6 +6,8 @@ import com.flashdrop.flashdrop.dao.domain.DropOrder;
 import com.flashdrop.flashdrop.dao.mappers.DropEventMapper;
 import com.flashdrop.flashdrop.dto.response.DropOrderResponse;
 import com.flashdrop.flashdrop.exception.ResourceNotFoundException;
+import com.flashdrop.flashdrop.mq.MQConstants;
+import com.flashdrop.flashdrop.mq.RocketMQUtils;
 import com.flashdrop.flashdrop.utils.Snowflake;
 import org.apache.rocketmq.client.apis.ClientException;
 import org.slf4j.Logger;
@@ -28,7 +30,7 @@ public class DropOrderService {
     private DropEventMapper dropEventMapper;
 
     @Autowired
-    private RocketMQService rocketMQService;
+    private RocketMQUtils rocketMQUtils;
 
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {
@@ -40,7 +42,8 @@ public class DropOrderService {
         DropOrder order = new DropOrder();
 
         // Use snowflake algorithm to create orderId
-        order.setOrderNo(String.valueOf(snowflake.nextId()));
+        String orderNumStr = String.valueOf(snowflake.nextId());
+        order.setOrderNo(orderNumStr);
         // 0 -> pending
         order.setOrderStatus(0);
         order.setDropEventId(event.getId());
@@ -54,9 +57,15 @@ public class DropOrderService {
 
         // Send order info into MQ
         try {
-            rocketMQService.sendMessage("drop-order-topic", JSON.toJSONString(order));
-        } catch (ClientException e) {
-            logger.error("MQ send message failed.");
+            rocketMQUtils.sendMessage(
+                    MQConstants.TOPIC_ORDER,
+                    // Use order no. as key
+                    orderNumStr,
+                    JSON.toJSONBytes(order)
+            );
+        }
+        catch (ClientException e) {
+            logger.error("MQ send message failed, orderNo={}", orderNumStr, e);
             throw new RuntimeException(e);
         }
 
