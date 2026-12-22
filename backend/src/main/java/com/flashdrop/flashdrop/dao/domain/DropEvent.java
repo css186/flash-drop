@@ -3,7 +3,7 @@ package com.flashdrop.flashdrop.dao.domain;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropEvent {
@@ -19,9 +19,9 @@ public class DropEvent {
 
     private Integer status;
 
-    private LocalDateTime startTime;
+    private Instant startTime;
 
-    private LocalDateTime endTime;
+    private Instant endTime;
 
     private Integer totalStock;
 
@@ -29,7 +29,7 @@ public class DropEvent {
 
     private Integer lockedStock;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 }

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropEventRequest {
@@ -29,10 +29,10 @@ public class DropEventRequest {
     private Integer status;
 
     @NotNull
-    private LocalDateTime startTime;
+    private Instant startTime;
 
     @NotNull
-    private LocalDateTime endTime;
+    private Instant endTime;
 
     @NotNull
     @Min(1)

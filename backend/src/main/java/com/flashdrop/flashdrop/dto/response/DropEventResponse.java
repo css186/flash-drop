@@ -4,7 +4,7 @@ import com.flashdrop.flashdrop.dao.domain.DropEvent;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropEventResponse {
@@ -21,9 +21,9 @@ public class DropEventResponse {
 
     private Integer status;
 
-    private LocalDateTime startTime;
+    private Instant startTime;
 
-    private LocalDateTime endTime;
+    private Instant endTime;
 
     private Integer totalStock;
 

@@ -71,7 +71,7 @@ public class RocketMQConfig {
 
 
     @Bean(destroyMethod = "close")
-    public PushConsumer dropOrderConsumer(DropOrderConsumer dropOrderConsumer) throws ClientException {
+    public PushConsumer orderConsumer(DropOrderConsumer dropOrderConsumer) throws ClientException {
         return buildPushConsumer(
           MQConstants.CONSUMER_GROUP_ORDER,
           MQConstants.TOPIC_ORDER,

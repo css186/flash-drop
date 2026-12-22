@@ -4,7 +4,7 @@ import com.flashdrop.flashdrop.dao.domain.DropOrder;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropOrderResponse {
@@ -19,11 +19,11 @@ public class DropOrderResponse {
 
     private BigDecimal orderAmount;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
-    private LocalDateTime expireAt;
+    private Instant expireAt;
 
-    private LocalDateTime paidAt;
+    private Instant paidAt;
 
     public static DropOrderResponse from(DropOrder order) {
         DropOrderResponse response = new DropOrderResponse();
