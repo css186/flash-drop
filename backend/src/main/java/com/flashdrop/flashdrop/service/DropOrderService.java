@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Service
 public class DropOrderService {
@@ -44,7 +44,7 @@ public class DropOrderService {
             throw new IllegalArgumentException(String.format("Drop event is not active (id = %d).", eventId));
         }
         // event's date
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = Instant.now();
         if (now.isBefore(event.getStartTime())) {
             throw new IllegalArgumentException(String.format("Drop event has not started (id = %d).", eventId));
         }
@@ -67,7 +67,7 @@ public class DropOrderService {
         BigDecimal totalAmount = event.getDropPrice().multiply(BigDecimal.valueOf(quantity));
         order.setOrderAmount(totalAmount);
         order.setCreatedAt(now);
-        order.setExpireAt(now.plusMinutes(10));
+        order.setExpireAt(now.plusSeconds(600));
 
         // Send order info into MQ
         try {

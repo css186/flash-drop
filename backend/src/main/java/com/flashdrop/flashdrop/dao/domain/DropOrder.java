@@ -3,7 +3,7 @@ package com.flashdrop.flashdrop.dao.domain;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropOrder {
@@ -22,12 +22,12 @@ public class DropOrder {
 
     private BigDecimal orderAmount;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 
-    private LocalDateTime expireAt;
+    private Instant expireAt;
 
-    private LocalDateTime paidAt;
+    private Instant paidAt;
 
 }
