@@ -33,7 +33,7 @@ public class DropOrderResponse {
         response.setUserId(order.getUserId());
         response.setOrderAmount(order.getOrderAmount());
         response.setCreatedAt(order.getCreatedAt());
-        response.setExpireAt(order.getCreatedAt());
+        response.setExpireAt(order.getExpireAt());
         response.setPaidAt(order.getPaidAt());
         return response;
     }

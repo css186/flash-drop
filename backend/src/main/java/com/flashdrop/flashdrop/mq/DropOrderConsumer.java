@@ -1,6 +1,7 @@
 package com.flashdrop.flashdrop.mq;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONException;
 import com.flashdrop.flashdrop.dao.domain.DropOrder;
 import com.flashdrop.flashdrop.dao.mappers.DropOrderMapper;
 import org.apache.rocketmq.client.apis.consumer.ConsumeResult;
@@ -9,6 +10,7 @@ import org.apache.rocketmq.client.apis.message.MessageView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
 
@@ -26,12 +28,23 @@ public class DropOrderConsumer implements MessageListener {
 
     @Override
     public ConsumeResult consume(MessageView messageView) {
+        String body = null;
 
         // Consume order and insert into DB
         try {
-            String body = StandardCharsets.UTF_8.decode(messageView.getBody()).toString();
+            body = StandardCharsets.UTF_8.decode(messageView.getBody()).toString();
             // Convert into POJO
             DropOrder order = JSON.parseObject(body, DropOrder.class);
+
+            if (order == null) {
+                logger.error(
+                        "Invalid order message, messageId={}, body={}",
+                        messageView.getMessageId(),
+                        body
+                );
+                return ConsumeResult.SUCCESS;
+            }
+
             dropOrderMapper.insertOrder(order);
             logger.info("Order inserted into DB, orderNo={}", order.getOrderNo());
             return ConsumeResult.SUCCESS;
@@ -40,6 +53,15 @@ public class DropOrderConsumer implements MessageListener {
             logger.warn("Duplicate order ignored, messageId={}", messageView.getMessageId());
             return ConsumeResult.SUCCESS;
         }
+        catch (JSONException | DataIntegrityViolationException e) {
+            logger.error(
+                    "Message JSON format error, messageId={}, body={}",
+                    messageView.getMessageId(),
+                    body
+            );
+            return ConsumeResult.SUCCESS;
+        }
+        // Only system errors can be retried
         catch (Exception e) {
             logger.error("Failed to consume order, messageId={}", messageView.getMessageId(), e);
             return ConsumeResult.FAILURE;

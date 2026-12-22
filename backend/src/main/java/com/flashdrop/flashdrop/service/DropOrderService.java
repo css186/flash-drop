@@ -35,9 +35,23 @@ public class DropOrderService {
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {
         DropEvent event = dropEventMapper.selectEventById(eventId);
+        // Valid event checks
         if (event == null) {
-            throw new ResourceNotFoundException("Drop event not found (id = " + eventId + ").");
+            throw new ResourceNotFoundException(String.format("Drop event not found (id = %d).", eventId));
         }
+        // event status (0: Inactive, 1: Active)
+        if (!Integer.valueOf(1).equals(event.getStatus())) {
+            throw new IllegalArgumentException(String.format("Drop event is not active (id = %d).", eventId));
+        }
+        // event's date
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(event.getStartTime())) {
+            throw new IllegalArgumentException(String.format("Drop event has not started (id = %d).", eventId));
+        }
+        if (now.isAfter(event.getEndTime())) {
+            throw new IllegalArgumentException(String.format("Drop event has ended (id = %d).", eventId));
+        }
+
 
         DropOrder order = new DropOrder();
 
@@ -52,8 +66,8 @@ public class DropOrderService {
         // Calculate total order amount
         BigDecimal totalAmount = event.getDropPrice().multiply(BigDecimal.valueOf(quantity));
         order.setOrderAmount(totalAmount);
-        order.setCreatedAt(LocalDateTime.now());
-        order.setExpireAt(order.getCreatedAt().plusMinutes(10));
+        order.setCreatedAt(now);
+        order.setExpireAt(now.plusMinutes(10));
 
         // Send order info into MQ
         try {

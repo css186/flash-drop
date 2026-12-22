@@ -1,5 +1,6 @@
 package com.flashdrop.flashdrop.dto.request;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -15,6 +16,7 @@ public class CreateOrderRequest {
 
     @NotNull
     @Min(1)
+    @Max(100)
     Integer quantity;
 
 }
