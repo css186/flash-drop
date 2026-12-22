@@ -20,7 +20,7 @@
     id, name, commodity_id, original_price, drop_price, status, start_time, end_time, 
     total_stock, available_stock, locked_stock, created_at, updated_at
   </sql>
-  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+  <select id="selectEventById" parameterType="java.lang.Long" resultMap="BaseResultMap">
     select 
     <include refid="Base_Column_List" />
     from drop_event

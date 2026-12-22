@@ -8,7 +8,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 @SpringBootTest
 public class DaoTest {
@@ -28,10 +30,10 @@ public class DaoTest {
         dropEvent.setOriginalPrice(new BigDecimal(99));
         dropEvent.setAvailableStock(100);
         dropEvent.setLockedStock(0);
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = Instant.now();
         dropEvent.setStartTime(now);
-        dropEvent.setEndTime(now.plusHours(1));
+        dropEvent.setEndTime(now.plus(Duration.ofHours(1)));
         dropEventMapper.insertSelective(dropEvent);
-        System.out.println("===>>>" + dropEventMapper.selectByPrimaryKey(3L));
+        System.out.println("===>>>" + dropEventMapper.selectEventById(dropEvent.getId()));
     }
 }

@@ -2,7 +2,7 @@ package com.flashdrop.flashdrop.dao.domain;
 
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 public class DropCommodityImage {
@@ -16,8 +16,8 @@ public class DropCommodityImage {
 
     private Integer sortOrder;
 
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 
 }

@@ -13,7 +13,7 @@ import com.flashdrop.flashdrop.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -30,8 +30,8 @@ public class DropEventService {
 
     public DropEventResponse addDropEvent(DropEventRequest request) {
         // Check datetime
-        LocalDateTime startTime = request.getStartTime();
-        LocalDateTime endTime = request.getEndTime();
+        Instant startTime = request.getStartTime();
+        Instant endTime = request.getEndTime();
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("Invalid event time");
         }
@@ -44,13 +44,16 @@ public class DropEventService {
         }
 
         DropEvent newEvent = new DropEvent();
+
+
+
         newEvent.setName(request.getName());
         newEvent.setCommodityId(request.getCommodityId());
         newEvent.setOriginalPrice(request.getOriginalPrice());
         newEvent.setDropPrice(request.getDropPrice());
         newEvent.setStatus(request.getStatus());
-        newEvent.setStartTime(request.getStartTime());
-        newEvent.setEndTime(request.getEndTime());
+        newEvent.setStartTime(startTime);
+        newEvent.setEndTime(endTime);
         newEvent.setTotalStock(request.getTotalStock());
 
         newEvent.setAvailableStock(request.getTotalStock());
@@ -97,7 +100,7 @@ public class DropEventService {
 
     public DropEventDetailResponse getDropEventDetail(Long id) {
         // 1. Query event using PK
-        DropEvent event = dropEventMapper.selectByPrimaryKey(id);
+        DropEvent event = dropEventMapper.selectEventById(id);
 
         // null check
         if (event == null) {
