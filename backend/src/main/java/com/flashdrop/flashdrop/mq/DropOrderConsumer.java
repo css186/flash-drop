@@ -55,9 +55,10 @@ public class DropOrderConsumer implements MessageListener {
         }
         catch (JSONException | DataIntegrityViolationException e) {
             logger.error(
-                    "Message JSON format error, messageId={}, body={}",
+                    "Invalid order, message dropped, messageId={}, body={}",
                     messageView.getMessageId(),
-                    body
+                    body,
+                    e
             );
             return ConsumeResult.SUCCESS;
         }
