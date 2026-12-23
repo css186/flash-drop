@@ -3,17 +3,22 @@ package com.flashdrop.flashdrop.service;
 import com.flashdrop.flashdrop.dao.domain.DropEvent;
 import com.flashdrop.flashdrop.dao.mappers.DropEventMapper;
 import com.flashdrop.flashdrop.utils.RedisService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class OversellDemoService {
 
-    @Autowired
-    private DropEventMapper dropEventMapper;
+    private final DropEventMapper dropEventMapper;
 
-    @Autowired
-    private RedisService redisService;
+    private final RedisService redisService;
+
+    public OversellDemoService(
+            DropEventMapper dropEventMapper,
+            RedisService redisService
+    ) {
+        this.dropEventMapper = dropEventMapper;
+        this.redisService = redisService;
+    }
 
     // public String oversellDemo(Long eventId) {
     //     DropEvent event = dropEventMapper.selectByPrimaryKey(eventId);

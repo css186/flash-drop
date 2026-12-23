@@ -12,7 +12,6 @@ import com.flashdrop.flashdrop.utils.Snowflake;
 import org.apache.rocketmq.client.apis.ClientException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -23,14 +22,21 @@ public class DropOrderService {
 
     private Logger logger = LoggerFactory.getLogger(DropOrderService.class);
 
-    @Autowired
-    private Snowflake snowflake;
+    private final Snowflake snowflake;
 
-    @Autowired
-    private DropEventMapper dropEventMapper;
+    private final DropEventMapper dropEventMapper;
 
-    @Autowired
-    private RocketMQUtils rocketMQUtils;
+    private final RocketMQUtils rocketMQUtils;
+
+    public DropOrderService(
+            Snowflake snowflake,
+            DropEventMapper dropEventMapper,
+            RocketMQUtils rocketMQUtils
+    ) {
+        this.snowflake = snowflake;
+        this.dropEventMapper = dropEventMapper;
+        this.rocketMQUtils = rocketMQUtils;
+    }
 
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {

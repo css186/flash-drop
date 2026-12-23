@@ -8,7 +8,6 @@ import org.apache.rocketmq.client.apis.producer.Producer;
 import org.apache.rocketmq.client.apis.producer.SendReceipt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -19,8 +18,11 @@ public class RocketMQUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(RocketMQUtils.class);
 
-    @Autowired
-    private Producer rocketMQProducer;
+    private final Producer rocketMQProducer;
+
+    public RocketMQUtils(Producer rocketMQProducer) {
+        this.rocketMQProducer = rocketMQProducer;
+    }
 
     private final ClientServiceProvider provider = ClientServiceProvider.loadService();
 

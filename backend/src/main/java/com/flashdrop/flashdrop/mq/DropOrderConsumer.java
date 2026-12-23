@@ -9,7 +9,6 @@ import org.apache.rocketmq.client.apis.consumer.MessageListener;
 import org.apache.rocketmq.client.apis.message.MessageView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Component;
@@ -22,8 +21,11 @@ public class DropOrderConsumer implements MessageListener {
     private static final Logger logger = LoggerFactory.getLogger(DropOrderConsumer.class);
 
 
-    @Autowired
-    private DropOrderMapper dropOrderMapper;
+    private final DropOrderMapper dropOrderMapper;
+
+    public DropOrderConsumer(DropOrderMapper dropOrderMapper) {
+        this.dropOrderMapper = dropOrderMapper;
+    }
 
 
     @Override
