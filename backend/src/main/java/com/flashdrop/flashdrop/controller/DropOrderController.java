@@ -28,7 +28,7 @@ public class DropOrderController {
                 request.getUserId(),
                 request.getQuantity()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 
 }
