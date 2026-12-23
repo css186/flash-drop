@@ -128,4 +128,12 @@ public class DropOrderService {
         }
     }
 
+    public DropOrderResponse getOrderByOrderNo(String orderNo) {
+        DropOrder order = dropOrderMapper.getOrderByOrderNo(orderNo);
+        if (order == null) {
+            throw new ResourceNotFoundException(String.format("Order not found (Order no. = %s).", orderNo));
+        }
+        return DropOrderResponse.from(order);
+    }
+
 }
