@@ -8,6 +8,7 @@ import com.flashdrop.flashdrop.dto.response.DropOrderResponse;
 import com.flashdrop.flashdrop.exception.ResourceNotFoundException;
 import com.flashdrop.flashdrop.mq.MQConstants;
 import com.flashdrop.flashdrop.mq.RocketMQUtils;
+import com.flashdrop.flashdrop.utils.RedisService;
 import com.flashdrop.flashdrop.utils.Snowflake;
 import org.apache.rocketmq.client.apis.ClientException;
 import org.slf4j.Logger;
@@ -37,6 +38,9 @@ public class DropOrderService {
         this.dropEventMapper = dropEventMapper;
         this.rocketMQUtils = rocketMQUtils;
     }
+
+    @Autowired
+    private RedisService redisService;
 
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {

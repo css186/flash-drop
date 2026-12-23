@@ -10,14 +10,17 @@ import java.util.Collections;
 public class RedisService {
 
     private static final RedisScript<Long> STOCK_DEDUCT_SCRIPT = RedisScript.of("""
-            if (redis.call('exists', KEYS[1]) == 1) then
-                local stock = tonumber(redis.call('get', KEYS[1]))
-                if (not stock or stock <= 0) then
-                    return -1
-                end
-                return redis.call('decr', KEYS[1])
+            local qty = tonumber(ARGV[1])
+            if (not qty or qty <= 0 or math.floor(qty) ~= qty) then
+                return -1
             end
-            return -1
+        
+            local stock = tonumber(redis.call('get', KEYS[1]))
+            if (not stock or stock <= 0 or stock < qty) then
+                return -1
+            end
+        
+            return redis.call('decrby', KEYS[1], qty)
             """, Long.class);
 
     private final StringRedisTemplate stringRedisTemplate;
@@ -34,10 +37,11 @@ public class RedisService {
         return stringRedisTemplate.opsForValue().get(key);
     }
 
-    public boolean stockDeductionValidator(String key) {
+    public boolean stockDeductionValidator(String key, int quantity) {
         Long remaining = stringRedisTemplate.execute(
                 STOCK_DEDUCT_SCRIPT,
-                Collections.singletonList(key)
+                Collections.singletonList(key),
+                String.valueOf(quantity) // ARGV[1]
         );
         return remaining != null && remaining >= 0;
     }
