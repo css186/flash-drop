@@ -20,6 +20,31 @@ public class RedisService {
             return -1
             """, Long.class);
 
+    private static final RedisScript<Long> STOCK_DEDUCT_WITH_QTY_SCRIPT = RedisScript.of("""
+            local qty = tonumber(ARGV[1])
+            if (not qty or qty <= 0 or math.floor(qty) ~= qty) then
+                return -1
+            end
+        
+            local stock = tonumber(redis.call('get', KEYS[1]))
+            if (not stock or stock <= 0 or stock < qty) then
+                return -1
+            end
+        
+            return redis.call('decrby', KEYS[1], qty)
+            """, Long.class);
+
+    private static final RedisScript<Long> STOCK_RESTORE_SCRIPT = RedisScript.of("""
+        local qty = tonumber(ARGV[1])
+        if (not qty or qty <= 0 or math.floor(qty) ~= qty) then
+            return -1
+        end
+        if (redis.call('exists', KEYS[1]) == 1) then
+            return redis.call('incrby', KEYS[1], qty)
+        end
+        return -1
+        """, Long.class);
+
     private final StringRedisTemplate stringRedisTemplate;
 
     public RedisService(StringRedisTemplate stringRedisTemplate) {
@@ -38,6 +63,25 @@ public class RedisService {
         Long remaining = stringRedisTemplate.execute(
                 STOCK_DEDUCT_SCRIPT,
                 Collections.singletonList(key)
+        );
+        return remaining != null && remaining >= 0;
+    }
+
+    public boolean stockDeductionValidator(String key, int quantity) {
+        Long remaining = stringRedisTemplate.execute(
+                STOCK_DEDUCT_WITH_QTY_SCRIPT,
+                Collections.singletonList(key),
+                String.valueOf(quantity) // ARGV[1]
+        );
+        return remaining != null && remaining >= 0;
+    }
+
+
+    public boolean restoreStock(String key, int quantity) {
+        Long remaining = stringRedisTemplate.execute(
+                STOCK_RESTORE_SCRIPT,
+                Collections.singletonList(key),
+                String.valueOf(quantity)
         );
         return remaining != null && remaining >= 0;
     }

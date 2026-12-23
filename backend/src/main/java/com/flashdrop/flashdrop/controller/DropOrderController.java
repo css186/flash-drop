@@ -28,7 +28,13 @@ public class DropOrderController {
                 request.getUserId(),
                 request.getQuantity()
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+    }
+
+    @GetMapping("/{orderNo}")
+    public ResponseEntity<DropOrderResponse> getOrderByOrderNo(@PathVariable String orderNo) {
+        DropOrderResponse response = dropOrderService.getOrderByOrderNo(orderNo);
+        return ResponseEntity.ok(response);
     }
 
 }

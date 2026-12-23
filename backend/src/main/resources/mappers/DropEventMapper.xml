@@ -122,4 +122,12 @@
     order by id desc
   </select>
 
+  <update id="lockStock">
+    update drop_event
+    set available_stock = available_stock - #{quantity},
+    locked_stock = locked_stock + #{quantity}
+    where id = #{eventId}
+    and available_stock >= #{quantity}
+  </update>
+
 </mapper>
