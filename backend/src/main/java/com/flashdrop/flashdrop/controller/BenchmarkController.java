@@ -2,7 +2,6 @@ package com.flashdrop.flashdrop.controller;
 
 import com.flashdrop.flashdrop.utils.JedisService;
 import com.flashdrop.flashdrop.utils.RedisService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,11 +15,18 @@ import java.util.Map;
 @RequestMapping("/api/v1/bench")
 public class BenchmarkController {
 
-    @Autowired
-    RedisService redisService;
+    private final RedisService redisService;
 
-    @Autowired
-    JedisService jedisService;
+    private final JedisService jedisService;
+
+    public BenchmarkController (
+        RedisService redisService,
+        JedisService jedisService
+    ) {
+        this.redisService = redisService;
+        this.jedisService = jedisService;
+    }
+
 
     @PostMapping("/lettuce/{eventId}")
     public boolean lettuceBenchmark(@PathVariable Long eventId) {

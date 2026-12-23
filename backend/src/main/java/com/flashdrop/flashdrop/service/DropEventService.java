@@ -10,7 +10,6 @@ import com.flashdrop.flashdrop.dto.request.DropEventRequest;
 import com.flashdrop.flashdrop.dto.response.DropEventDetailResponse;
 import com.flashdrop.flashdrop.dto.response.DropEventResponse;
 import com.flashdrop.flashdrop.exception.ResourceNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -19,14 +18,21 @@ import java.util.*;
 @Service
 public class DropEventService {
 
-    @Autowired
-    private DropCommodityMapper dropCommodityMapper;
+    private final DropCommodityMapper dropCommodityMapper;
 
-    @Autowired
-    private DropEventMapper dropEventMapper;
+    private final DropEventMapper dropEventMapper;
 
-    @Autowired
-    private DropCommodityImageMapper dropCommodityImageMapper;
+    private final DropCommodityImageMapper dropCommodityImageMapper;
+
+    public DropEventService(
+            DropCommodityMapper dropCommodityMapper,
+            DropEventMapper dropEventMapper,
+            DropCommodityImageMapper dropCommodityImageMapper
+    ) {
+        this.dropCommodityMapper = dropCommodityMapper;
+        this.dropEventMapper = dropEventMapper;
+        this.dropCommodityImageMapper = dropCommodityImageMapper;
+    }
 
     public DropEventResponse addDropEvent(DropEventRequest request) {
         // Check datetime

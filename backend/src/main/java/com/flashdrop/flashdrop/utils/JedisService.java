@@ -1,6 +1,5 @@
 package com.flashdrop.flashdrop.utils;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.exceptions.JedisDataException;
@@ -12,8 +11,11 @@ import java.util.List;
 @Service
 public class JedisService {
 
-    @Autowired
-    private RedisClient redisClient;
+    private final RedisClient redisClient;
+
+    public JedisService(RedisClient redisClient) {
+        this.redisClient = redisClient;
+    }
 
     private static final String STOCK_DEDUCT_SCRIPT = """
             if (redis.call('exists', KEYS[1]) == 1) then

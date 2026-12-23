@@ -1,6 +1,5 @@
 package com.flashdrop.flashdrop.utils;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
@@ -21,8 +20,11 @@ public class RedisService {
             return -1
             """, Long.class);
 
-    @Autowired
-    private StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
+
+    public RedisService(StringRedisTemplate stringRedisTemplate) {
+        this.stringRedisTemplate = stringRedisTemplate;
+    }
 
     public void setValue(String key, Long value) {
         stringRedisTemplate.opsForValue().set(key, String.valueOf(value));
