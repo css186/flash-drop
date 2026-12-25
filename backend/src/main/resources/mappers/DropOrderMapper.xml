@@ -132,4 +132,10 @@
         where order_no = #{orderNo}
     </update>
 
+    <update id="closeOrderIfPending" parameterType="java.lang.String">
+        update drop_order
+        set order_status = 0
+        where order_no = #{orderNo} and order_status = 1
+    </update>
+
 </mapper>

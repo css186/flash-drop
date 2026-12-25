@@ -13,4 +13,6 @@ public interface DropEventMapper {
     List<DropEvent> selectAll();
 
     Integer lockStock(@Param("quantity") Integer quantity, @Param("eventId") Long eventId);
+
+    Integer releaseStock(@Param("quantity") Integer quantity, @Param("eventId") Long eventId);
 }
