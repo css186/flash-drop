@@ -72,7 +72,7 @@ public class PaymentCheckConsumer implements MessageListener {
             return ConsumeResult.SUCCESS;
         }
         catch (Exception e) {
-            logger.error("Failed to consume order, messageId={}, orderId={}",
+            logger.error("Payment check failed, messageId={}, orderNo={}",
                     messageView.getMessageId(),
                     orderNo,
                     e
