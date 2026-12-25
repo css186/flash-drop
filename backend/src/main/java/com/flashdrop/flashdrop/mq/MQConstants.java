@@ -8,6 +8,8 @@ public final class MQConstants {
 
     public static final String CONSUMER_GROUP_ORDER = "drop-order-consumer-group";
 
+    public static final String CONSUMER_GROUP_PAYMENT_CHECK = "payment-check-consumer-group";
+
     public static final String TAG_ALL = "*";
 
     private MQConstants() {}

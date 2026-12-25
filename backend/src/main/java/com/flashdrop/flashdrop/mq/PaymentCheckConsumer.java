@@ -1,7 +1,6 @@
 package com.flashdrop.flashdrop.mq;
 
 import com.flashdrop.flashdrop.dao.domain.DropOrder;
-import com.flashdrop.flashdrop.dao.mappers.DropOrderMapper;
 import com.flashdrop.flashdrop.service.DropOrderService;
 import com.flashdrop.flashdrop.utils.RedisService;
 import org.apache.rocketmq.client.apis.consumer.ConsumeResult;
@@ -50,7 +49,7 @@ public class PaymentCheckConsumer implements MessageListener {
                 DropOrder closedOrder = result.order();
                 String eventKey = "stock:" + closedOrder.getDropEventId();
                 try {
-                    boolean restored = redisService.restoreStock(key, closedOrder.getQuantity());
+                    boolean restored = redisService.restoreStock(eventKey, closedOrder.getQuantity());
                     if (!restored) {
                         logger.error(
                                 "Failed to restore Redis stock after closing order, key={}, quantity={}, orderNo={}",
@@ -73,7 +72,11 @@ public class PaymentCheckConsumer implements MessageListener {
             return ConsumeResult.SUCCESS;
         }
         catch (Exception e) {
-            logger.error("Failed to consume order, messageId={}", messageView.getMessageId(), e);
+            logger.error("Failed to consume order, messageId={}, orderId={}",
+                    messageView.getMessageId(),
+                    orderNo,
+                    e
+            );
             return ConsumeResult.FAILURE;
         }
     }

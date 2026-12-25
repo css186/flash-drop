@@ -83,7 +83,7 @@ public class RocketMQConfig {
     @Bean(destroyMethod = "close")
     public PushConsumer checkConsumer(PaymentCheckConsumer paymentCheckConsumer) throws ClientException {
         return buildPushConsumer(
-                MQConstants.CONSUMER_GROUP_ORDER,
+                MQConstants.CONSUMER_GROUP_PAYMENT_CHECK,
                 MQConstants.TOPIC_PAYMENT_CHECK,
                 paymentCheckConsumer
         );
