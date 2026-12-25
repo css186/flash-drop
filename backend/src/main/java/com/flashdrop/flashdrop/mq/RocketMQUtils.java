@@ -38,7 +38,7 @@ public class RocketMQUtils {
      * @param topic Message topic
      * @param key Key(s) of the message
      * @param body Message in byte array
-     * @param deliveryTime Delay message for how long (in millis, type Instant)
+     * @param deliveryTime Time (type Instant) for the message to be sent
      * @throws ClientException ClientException
      */
     public void sendMessage(

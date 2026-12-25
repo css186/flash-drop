@@ -2,6 +2,7 @@ package com.flashdrop.flashdrop.config;
 
 import com.flashdrop.flashdrop.mq.DropOrderConsumer;
 import com.flashdrop.flashdrop.mq.MQConstants;
+import com.flashdrop.flashdrop.mq.PaymentCheckConsumer;
 import org.apache.rocketmq.client.apis.ClientConfiguration;
 import org.apache.rocketmq.client.apis.ClientException;
 import org.apache.rocketmq.client.apis.ClientServiceProvider;
@@ -76,6 +77,15 @@ public class RocketMQConfig {
           MQConstants.CONSUMER_GROUP_ORDER,
           MQConstants.TOPIC_ORDER,
           dropOrderConsumer
+        );
+    }
+
+    @Bean(destroyMethod = "close")
+    public PushConsumer checkConsumer(PaymentCheckConsumer paymentCheckConsumer) throws ClientException {
+        return buildPushConsumer(
+                MQConstants.CONSUMER_GROUP_ORDER,
+                MQConstants.TOPIC_PAYMENT_CHECK,
+                paymentCheckConsumer
         );
     }
 }

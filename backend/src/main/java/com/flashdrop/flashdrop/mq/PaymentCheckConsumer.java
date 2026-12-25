@@ -1,7 +1,9 @@
 package com.flashdrop.flashdrop.mq;
 
 import com.flashdrop.flashdrop.dao.domain.DropOrder;
+import com.flashdrop.flashdrop.dao.mappers.DropOrderMapper;
 import com.flashdrop.flashdrop.service.DropOrderService;
+import com.flashdrop.flashdrop.utils.RedisService;
 import org.apache.rocketmq.client.apis.consumer.ConsumeResult;
 import org.apache.rocketmq.client.apis.consumer.MessageListener;
 import org.apache.rocketmq.client.apis.message.MessageView;
@@ -18,26 +20,61 @@ public class PaymentCheckConsumer implements MessageListener {
 
     private final DropOrderService dropOrderService;
 
+    private final RedisService redisService;
+
     public PaymentCheckConsumer(
-            DropOrderService dropOrderService
+            DropOrderService dropOrderService,
+            RedisService redisService
     ) {
         this.dropOrderService = dropOrderService;
+        this.redisService = redisService;
     }
 
 
     @Override
     public ConsumeResult consume(MessageView messageView) {
-        String orderNoStr = null;
+        String orderNo = null;
 
         try {
-            orderNoStr = StandardCharsets.UTF_8.decode(messageView.getBody()).toString();
-            // Query DB using orderNo
+            orderNo = StandardCharsets.UTF_8.decode(messageView.getBody()).toString();
+            // Check close result
+            DropOrderService.CloseOrderResult result = dropOrderService.closeExpiredOrder(orderNo);
 
+            if (result == null) {
+                logger.warn("Order not found for payment check, retrying, messageId={}, orderNo={}",
+                        messageView.getMessageId(), orderNo);
+                return ConsumeResult.FAILURE;
+            }
+
+            if (result.successful()) {
+                DropOrder closedOrder = result.order();
+                String eventKey = "stock:" + closedOrder.getDropEventId();
+                try {
+                    boolean restored = redisService.restoreStock(key, closedOrder.getQuantity());
+                    if (!restored) {
+                        logger.error(
+                                "Failed to restore Redis stock after closing order, key={}, quantity={}, orderNo={}",
+                                eventKey,
+                                closedOrder.getQuantity(),
+                                orderNo
+                        );
+                    }
+                }
+                catch (Exception e) {
+                    logger.error(
+                            "Error restoring Redis stock after closing order, key={}, quantity={}, orderNo={}",
+                            eventKey,
+                            closedOrder.getQuantity(),
+                            orderNo,
+                            e
+                    );
+                }
+            }
+            return ConsumeResult.SUCCESS;
         }
         catch (Exception e) {
-            throw new RuntimeException(e);
+            logger.error("Failed to consume order, messageId={}", messageView.getMessageId(), e);
+            return ConsumeResult.FAILURE;
         }
-
-        return null;
     }
 }

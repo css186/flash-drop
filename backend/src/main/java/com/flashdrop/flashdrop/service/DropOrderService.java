@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 @Service
@@ -46,6 +47,8 @@ public class DropOrderService {
         this.redisService = redisService;
         this.dropOrderMapper = dropOrderMapper;
     }
+
+    public record CloseOrderResult(DropOrder order, boolean successful) {}
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {
         DropEvent event = dropEventMapper.selectEventById(eventId);
@@ -122,7 +125,7 @@ public class DropOrderService {
             rocketMQUtils.sendMessage(
                     MQConstants.TOPIC_PAYMENT_CHECK,
                     orderNumStr,
-                    JSON.toJSONBytes(order),
+                    orderNumStr.getBytes(StandardCharsets.UTF_8),
                     order.getExpireAt()
             );
         }
@@ -135,8 +138,6 @@ public class DropOrderService {
                     e
             );
         }
-
-
 
         return DropOrderResponse.from(order);
 
@@ -163,14 +164,14 @@ public class DropOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DropOrder closeExpiredOrder(String orderNo) {
+    public CloseOrderResult closeExpiredOrder(String orderNo) {
         DropOrder order = dropOrderMapper.getOrderByOrderNo(orderNo);
         if (order == null) {
             return null;
         }
         Integer affectedRows = dropOrderMapper.closeOrderIfPending(orderNo);
         if (affectedRows == 0) {
-            return order;
+            return new CloseOrderResult(order, false);
         }
 
         // Release stock
@@ -179,6 +180,6 @@ public class DropOrderService {
             throw new IllegalStateException("Failed to release locked stock (orderNo=" + orderNo + ")");
         }
         order.setOrderStatus(0);
-        return order;
+        return new CloseOrderResult(order, true);
     }
 }
