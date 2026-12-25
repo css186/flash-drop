@@ -10,5 +10,7 @@ public interface DropOrderMapper {
 
     void updateOrder(DropOrder order);
 
+    Integer closeOrderIfPending(String orderNo);
+
 }
 

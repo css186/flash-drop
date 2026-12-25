@@ -130,4 +130,12 @@
     and available_stock >= #{quantity}
   </update>
 
+  <update id="releaseStock">
+    update drop_event
+    set available_stock = available_stock + #{quantity},
+    locked_stock = locked_stock - #{quantity}
+    where id = #{eventId}
+    and locked_stock >= #{quantity}
+  </update>
+
 </mapper>

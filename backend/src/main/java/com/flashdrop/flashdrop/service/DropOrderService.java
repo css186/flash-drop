@@ -18,13 +18,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 @Service
 public class DropOrderService {
 
     private final DropOrderMapper dropOrderMapper;
-    private Logger logger = LoggerFactory.getLogger(DropOrderService.class);
+    private static final Logger logger = LoggerFactory.getLogger(DropOrderService.class);
 
     private final Snowflake snowflake;
 
@@ -46,6 +47,8 @@ public class DropOrderService {
         this.redisService = redisService;
         this.dropOrderMapper = dropOrderMapper;
     }
+
+    public record CloseOrderResult(DropOrder order, boolean successful) {}
 
     public DropOrderResponse createOrder(Long eventId, Long userId, Integer quantity) {
         DropEvent event = dropEventMapper.selectEventById(eventId);
@@ -108,8 +111,32 @@ public class DropOrderService {
                 logger.error("Failed to restore Redis stock, key={}, quantity={}, orderNo={}",
                         eventKey, quantity, orderNumStr);
             }
-            logger.error("MQ send message failed, orderNo={}", orderNumStr, e);
+            logger.error(
+                    "MQ failed to send message, orderNo={}, eventId={}",
+                    orderNumStr,
+                    event.getId(),
+                    e
+            );
             throw new RuntimeException(e);
+        }
+
+        // Send delayed message for payment checks
+        try {
+            rocketMQUtils.sendMessage(
+                    MQConstants.TOPIC_PAYMENT_CHECK,
+                    orderNumStr,
+                    orderNumStr.getBytes(StandardCharsets.UTF_8),
+                    order.getExpireAt()
+            );
+        }
+        catch (Exception e) {
+            logger.error(
+                    "MQ failed to send delayed message, orderNo={}, eventId={}, expireAt={}",
+                    orderNumStr,
+                    event.getId(),
+                    order.getExpireAt(),
+                    e
+            );
         }
 
         return DropOrderResponse.from(order);
@@ -136,4 +163,23 @@ public class DropOrderService {
         return DropOrderResponse.from(order);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public CloseOrderResult closeExpiredOrder(String orderNo) {
+        DropOrder order = dropOrderMapper.getOrderByOrderNo(orderNo);
+        if (order == null) {
+            return null;
+        }
+        Integer affectedRows = dropOrderMapper.closeOrderIfPending(orderNo);
+        if (affectedRows == 0) {
+            return new CloseOrderResult(order, false);
+        }
+
+        // Release stock
+        Integer releasedRows = dropEventMapper.releaseStock(order.getQuantity(), order.getDropEventId());
+        if (releasedRows == 0) {
+            throw new IllegalStateException("Failed to release locked stock (orderNo=" + orderNo + ")");
+        }
+        order.setOrderStatus(0);
+        return new CloseOrderResult(order, true);
+    }
 }

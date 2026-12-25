@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 @Service
 public class RocketMQUtils {
@@ -26,14 +26,27 @@ public class RocketMQUtils {
 
     private final ClientServiceProvider provider = ClientServiceProvider.loadService();
 
+
+    // Overload method
+    public void sendMessage(String topic, String key, byte[] body) throws ClientException {
+        sendMessage(topic, key, body, null);
+    }
+
+
     /**
      * Send message via RocketMQ
-     * @param topic Topic
+     * @param topic Message topic
      * @param key Key(s) of the message
      * @param body Message in byte array
-     * @throws ClientException
+     * @param deliveryTime Time (type Instant) for the message to be sent
+     * @throws ClientException ClientException
      */
-    public void sendMessage(String topic, String key, byte[] body) throws ClientException {
+    public void sendMessage(
+            String topic,
+            String key,
+            byte[] body,
+            Instant deliveryTime
+    ) throws ClientException {
         MessageBuilder messageBuilder = provider.newMessageBuilder()
                 // Set topic for the current message.
                 .setTopic(topic)
@@ -43,9 +56,13 @@ public class RocketMQUtils {
         if (StringUtils.hasText(key)) {
             messageBuilder.setKeys(key);
         }
+
+        if (deliveryTime != null) {
+            messageBuilder.setDeliveryTimestamp(deliveryTime.toEpochMilli());
+        }
         Message message = messageBuilder.build();
         SendReceipt receipt = rocketMQProducer.send(message);
-        logger.info("Send message successfully, topic={}, key={}, messageId={}",
-                topic, key, receipt.getMessageId());
+        logger.info("Send message successfully, topic={}, key={}, messageId={}, deliveryTime={}",
+                topic, key, receipt.getMessageId(), deliveryTime);
     }
 }
