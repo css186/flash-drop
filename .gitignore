@@ -41,6 +41,7 @@ build/
 
 ### Internal docs ###
 .spec
+.stitch/
 
 ### stress test result ###
 /perf/results/
